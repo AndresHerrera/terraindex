@@ -1,0 +1,18 @@
+{
+  "name": "layers",
+  "version": "1.0.0",
+  "description": "Módulo de gestión de capas GIS",
+  "base_path": "/api/layers",
+  "models": [
+    "layer.model.js",
+    "feature.model.js"
+  ],
+  "routes": [
+    "layer.routes.js"
+  ],
+  "controllers": [
+    "layer.controller.js"
+  ],
+  "dependencies": ["base"]
+}
+

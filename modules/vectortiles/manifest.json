@@ -1,0 +1,17 @@
+{
+  "name": "vectortiles",
+  "version": "1.0.0",
+  "description": "Módulo para publicar capas como Vector Tiles",
+  "base_path": "/api/vectortiles",
+  "models": [
+    "vectortile-config.model.js"
+  ],
+  "routes": [
+    "vectortile.routes.js"
+  ],
+  "controllers": [
+    "vectortile.controller.js"
+  ],
+  "dependencies": ["base", "layers"]
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "metadata",
+  "version": "1.0.0",
+  "description": "Módulo de gestión de metadatos geográficos según estándar NTC 5661",
+  "base_path": "/api/metadata",
+  "models": [
+    "metadata.model.js"
+  ],
+  "routes": [
+    "metadata.routes.js"
+  ],
+  "controllers": [
+    "metadata.controller.js"
+  ],
+  "dependencies": ["base", "layers"]
+}
+

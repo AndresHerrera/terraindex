@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraIndex - Sistema de Información Geográfica</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <h1><i class="fas fa-map"></i> TerraIndex</h1>
+                </div>
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#dashboard" class="nav-link" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#layers" class="nav-link" data-page="layers"><i class="fas fa-layer-group"></i> Capas</a></li>
+                    <li><a href="#metadata" class="nav-link" data-page="metadata"><i class="fas fa-file-alt"></i> Metadatos</a></li>
+                    <li><a href="#databases" class="nav-link" data-page="databases"><i class="fas fa-database"></i> Bases de Datos</a></li>
+                    <li><a href="#modules" class="nav-link" data-page="modules"><i class="fas fa-puzzle-piece"></i> Módulos</a></li>
+                    <li id="navAdmin" style="display: none;"><a href="#admin" class="nav-link" data-page="admin"><i class="fas fa-user-shield"></i> Administración</a></li>
+                    <li class="nav-user" id="navUser" style="display: none;">
+                        <span id="userName"></span>
+                        <button class="btn-logout" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+                    </li>
+                    <li class="nav-auth" id="navAuth">
+                        <a href="#login" class="nav-link" data-page="login"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Login Page -->
+            <div id="page-login" class="page" style="display: none;">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Iniciar Sesión</h2>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label for="loginEmail">Email</label>
+                                <input type="email" id="loginEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">Contraseña</label>
+                                <input type="password" id="loginPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                            <p class="auth-switch">
+                                ¿No tienes cuenta? <a href="#register" data-page="register">Regístrate</a>
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="page-register" class="page" style="display: none;">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Registro</h2>
+                        <form id="registerForm">
+                            <div class="form-group">
+                                <label for="registerName">Nombre</label>
+                                <input type="text" id="registerName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerEmail">Email</label>
+                                <input type="email" id="registerEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerPassword">Contraseña</label>
+                                <input type="password" id="registerPassword" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Registrarse</button>
+                            <p class="auth-switch">
+                                ¿Ya tienes cuenta? <a href="#login" data-page="login">Inicia sesión</a>
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="page-dashboard" class="page" style="display: none;">
+                <div class="container">
+                    <div class="dashboard-header">
+                        <h2><i class="fas fa-chart-line"></i> Dashboard</h2>
+                        <p class="dashboard-subtitle">Vista general del sistema TerraIndex</p>
+                    </div>
+                    
+                    <!-- Main Stats Grid -->
+                    <div class="stats-grid-enhanced">
+                        <div class="stat-card-enhanced stat-card-layers">
+                            <div class="stat-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="statLayers">0</h3>
+                                <p>Capas Totales</p>
+                                <div class="stat-trend" id="statLayersTrend">
+                                    <i class="fas fa-arrow-up"></i> <span>0</span> públicas
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced stat-card-features">
+                            <div class="stat-icon">
+                                <i class="fas fa-map-marked-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="statFeatures">0</h3>
+                                <p>Features Totales</p>
+                                <div class="stat-trend" id="statFeaturesTrend">
+                                    <i class="fas fa-info-circle"></i> <span>Promedio por capa</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced stat-card-metadata">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="statMetadata">0</h3>
+                                <p>Metadatos</p>
+                                <div class="stat-trend" id="statMetadataTrend">
+                                    <i class="fas fa-check-circle"></i> <span>0</span> publicados
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced stat-card-databases">
+                            <div class="stat-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="statDatabases">0</h3>
+                                <p>Conexiones DB</p>
+                                <div class="stat-trend" id="statDatabasesTrend">
+                                    <i class="fas fa-plug"></i> <span>0</span> activas
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts and Additional Info -->
+                    <div class="dashboard-content-grid">
+                        <!-- Layer Types Distribution -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h3><i class="fas fa-chart-pie"></i> Distribución por Tipo</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div id="layerTypesChart" class="chart-container">
+                                    <div class="chart-placeholder">Cargando datos...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Layers -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h3><i class="fas fa-clock"></i> Capas Recientes</h3>
+                                <a href="#layers" class="btn-link" data-page="layers">Ver todas <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div id="recentLayersList" class="recent-items-list">
+                                    <div class="loading-spinner"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h3><i class="fas fa-bolt"></i> Acciones Rápidas</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div class="quick-actions-grid">
+                                    <a href="#layers" class="quick-action-card" data-page="layers" onclick="if(isAdmin()) { event.preventDefault(); event.stopPropagation(); openLayerModal(); return false; }">
+                                        <div class="quick-action-icon">
+                                            <i class="fas fa-plus-circle"></i>
+                                        </div>
+                                        <span>Nueva Capa</span>
+                                    </a>
+                                    <a href="#metadata" class="quick-action-card" data-page="metadata">
+                                        <div class="quick-action-icon">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                        <span>Gestionar Metadatos</span>
+                                    </a>
+                                    <a href="#databases" class="quick-action-card" data-page="databases">
+                                        <div class="quick-action-icon">
+                                            <i class="fas fa-database"></i>
+                                        </div>
+                                        <span>Conexiones DB</span>
+                                    </a>
+                                    <a href="#layers" class="quick-action-card" data-page="layers">
+                                        <div class="quick-action-icon">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <span>Buscar Capas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Status -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h3><i class="fas fa-server"></i> Estado del Sistema</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div class="system-status-list">
+                                    <div class="status-item">
+                                        <div class="status-indicator status-ok"></div>
+                                        <div class="status-content">
+                                            <strong>Servidor</strong>
+                                            <span>Operativo</span>
+                                        </div>
+                                    </div>
+                                    <div class="status-item">
+                                        <div class="status-indicator status-ok"></div>
+                                        <div class="status-content">
+                                            <strong>Base de Datos</strong>
+                                            <span>Conectada</span>
+                                        </div>
+                                    </div>
+                                    <div class="status-item">
+                                        <div class="status-indicator" id="postgisStatus"></div>
+                                        <div class="status-content">
+                                            <strong>PostGIS</strong>
+                                            <span id="postgisStatusText">Verificando...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layers Page -->
+            <div id="page-layers" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2>Gestión de Capas</h2>
+                        <button class="btn btn-primary" id="btnCreateLayer">+ Nueva Capa</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="searchLayers" placeholder="Buscar capas...">
+                    </div>
+                    <div id="layersList" class="items-list"></div>
+                </div>
+            </div>
+
+            <!-- Layer Viewer Page -->
+            <div id="page-layer-viewer" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2 id="layerViewerTitle">Visualizar Capa</h2>
+                        <div>
+                            <button class="btn btn-primary" id="btnViewLayerMetadata">Ver Metadatos</button>
+                            <button class="btn btn-secondary" id="btnCloseLayerViewer">Cerrar</button>
+                        </div>
+                    </div>
+                    <div class="layer-viewer-content">
+                        <div class="layer-info-panel">
+                            <div class="info-section">
+                                <h3 id="layerViewerName"></h3>
+                                <p id="layerViewerDescription"></p>
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <strong>Tipo:</strong> <span id="layerViewerType"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <strong>Geometría:</strong> <span id="layerViewerGeometry"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <strong>CRS:</strong> <span id="layerViewerCrs"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <strong>Features:</strong> <span id="layerViewerFeatureCount"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="features-list-section">
+                                <h4>Features</h4>
+                                <div id="featuresList" class="features-list"></div>
+                            </div>
+                        </div>
+                        <div class="layer-map-panel">
+                            <div id="layerMapContainer" class="map-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata Page -->
+            <div id="page-metadata" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2><i class="fas fa-file-alt"></i> Gestión de Metadatos (NTC 5661)</h2>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="searchMetadata" placeholder="Buscar metadatos...">
+                        <select id="filterMetadataStatus" style="margin-top: 0.5rem; padding: 0.5rem;">
+                            <option value="">Todos los estados</option>
+                            <option value="draft">Borrador</option>
+                            <option value="published">Publicado</option>
+                            <option value="archived">Archivado</option>
+                        </select>
+                    </div>
+                    <div id="metadataList" class="items-list"></div>
+                </div>
+            </div>
+
+            <!-- Databases Page -->
+            <div id="page-databases" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2><i class="fas fa-database"></i> Gestión de Conexiones a Bases de Datos</h2>
+                        <button class="btn btn-primary" id="btnCreateDatabaseConnection"><i class="fas fa-plus"></i> Nueva Conexión</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="searchDatabases" placeholder="Buscar conexiones...">
+                    </div>
+                    <div id="databasesList" class="items-list"></div>
+                </div>
+            </div>
+
+            <!-- Modules Page -->
+            <div id="page-modules" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2><i class="fas fa-puzzle-piece"></i> Módulos del Sistema</h2>
+                        <div class="page-header-actions">
+                            <button class="btn btn-secondary" id="btnRefreshModules"><i class="fas fa-sync-alt"></i> Actualizar</button>
+                        </div>
+                    </div>
+                    <div class="modules-info">
+                        <p class="modules-description">Los módulos son componentes independientes que extienden la funcionalidad del sistema TerraIndex. Cada módulo puede incluir modelos, controladores, rutas y otras funcionalidades.</p>
+                    </div>
+                    <div id="modulesList" class="modules-grid"></div>
+                </div>
+            </div>
+
+            <!-- Admin Page -->
+            <div id="page-admin" class="page" style="display: none;">
+                <div class="container">
+                    <div class="page-header">
+                        <h2><i class="fas fa-user-shield"></i> Panel de Administración</h2>
+                    </div>
+
+                    <!-- Admin Tabs -->
+                    <div class="admin-tabs">
+                        <button class="admin-tab active" data-tab="users">
+                            <i class="fas fa-users"></i> Usuarios
+                        </button>
+                        <button class="admin-tab" data-tab="profiles">
+                            <i class="fas fa-user-circle"></i> Perfiles
+                        </button>
+                        <button class="admin-tab" data-tab="permissions">
+                            <i class="fas fa-key"></i> Permisos
+                        </button>
+                        <button class="admin-tab" data-tab="stats">
+                            <i class="fas fa-chart-bar"></i> Estadísticas
+                        </button>
+                    </div>
+
+                    <!-- Users Tab -->
+                    <div id="admin-tab-users" class="admin-tab-content active">
+                        <div class="admin-section-header">
+                            <h3>Gestión de Usuarios</h3>
+                            <button class="btn btn-primary" id="btnCreateUser">
+                                <i class="fas fa-plus"></i> Nuevo Usuario
+                            </button>
+                        </div>
+                        <div class="admin-filters">
+                            <input type="text" id="adminSearchUsers" placeholder="Buscar usuarios..." class="search-input">
+                            <select id="adminFilterRole" class="filter-select">
+                                <option value="">Todos los roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="user">Usuario</option>
+                                <option value="viewer">Visualizador</option>
+                            </select>
+                            <select id="adminFilterActive" class="filter-select">
+                                <option value="">Todos</option>
+                                <option value="true">Activos</option>
+                                <option value="false">Inactivos</option>
+                            </select>
+                        </div>
+                        <div id="adminUsersList" class="admin-table-container">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div id="adminUsersPagination" class="pagination"></div>
+                    </div>
+
+                    <!-- Profiles Tab -->
+                    <div id="admin-tab-profiles" class="admin-tab-content">
+                        <div class="admin-section-header">
+                            <h3>Gestión de Perfiles</h3>
+                        </div>
+                        <div class="admin-filters">
+                            <input type="text" id="adminSearchProfiles" placeholder="Buscar por usuario..." class="search-input">
+                        </div>
+                        <div id="adminProfilesList" class="admin-table-container">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+
+                    <!-- Permissions Tab -->
+                    <div id="admin-tab-permissions" class="admin-tab-content">
+                        <div class="admin-section-header">
+                            <h3>Gestión de Permisos por Módulo</h3>
+                        </div>
+                        <div class="admin-filters">
+                            <select id="adminSelectUserForPermissions" class="filter-select">
+                                <option value="">Seleccionar usuario...</option>
+                            </select>
+                        </div>
+                        <div id="adminPermissionsContent" class="admin-permissions-container">
+                            <p class="admin-placeholder">Selecciona un usuario para gestionar sus permisos</p>
+                        </div>
+                    </div>
+
+                    <!-- Stats Tab -->
+                    <div id="admin-tab-stats" class="admin-tab-content">
+                        <div class="admin-section-header">
+                            <h3>Estadísticas de Usuarios</h3>
+                            <button class="btn btn-secondary" id="btnRefreshStats">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                        <div id="adminStatsContent" class="admin-stats-grid">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div id="modalOverlay" class="modal-overlay" style="display: none;">
+            <div class="modal" id="layerModal">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Nueva Capa</h3>
+                    <button class="modal-close" id="modalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="layerForm">
+                        <input type="hidden" id="layerId">
+                        <div class="form-group">
+                            <label for="layerName">Nombre</label>
+                            <input type="text" id="layerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="layerDescription">Descripción</label>
+                            <textarea id="layerDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="layerType"><i class="fas fa-tag"></i> Tipo</label>
+                            <select id="layerType">
+                                <option value="vector">Vector</option>
+                                <option value="raster">Raster</option>
+                                <option value="postgis">PostgreSQL + PostGIS</option>
+                                <option value="wms">WMS</option>
+                                <option value="wfs">WFS</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="postgisGroup" style="display: none;">
+                            <label for="layerDatabaseConnection"><i class="fas fa-database"></i> Conexión a Base de Datos</label>
+                            <select id="layerDatabaseConnection">
+                                <option value="">Seleccionar conexión...</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-secondary" id="btnRefreshConnections" style="margin-top: 0.5rem;">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                        <div class="form-group" id="postgisTableGroup" style="display: none;">
+                            <label for="layerDatabaseTable"><i class="fas fa-table"></i> Tabla</label>
+                            <select id="layerDatabaseTable">
+                                <option value="">Seleccionar tabla...</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-secondary" id="btnLoadTables" style="margin-top: 0.5rem;">
+                                <i class="fas fa-sync-alt"></i> Cargar Tablas
+                            </button>
+                        </div>
+                        <div class="form-group" id="postgisGeometryGroup" style="display: none;">
+                            <label for="layerDatabaseGeometryColumn"><i class="fas fa-map-marked-alt"></i> Columna de Geometría</label>
+                            <select id="layerDatabaseGeometryColumn">
+                                <option value="">Seleccionar columna...</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="postgisSchemaGroup" style="display: none;">
+                            <label for="layerDatabaseSchema"><i class="fas fa-folder"></i> Esquema</label>
+                            <input type="text" id="layerDatabaseSchema" placeholder="public" value="public">
+                        </div>
+                        <div class="form-group" id="postgisWhereGroup" style="display: none;">
+                            <label for="layerDatabaseWhere"><i class="fas fa-filter"></i> Filtro SQL (WHERE)</label>
+                            <textarea id="layerDatabaseWhere" rows="2" placeholder="1=1"></textarea>
+                            <small class="form-help">Opcional: Condición SQL para filtrar los datos (ej: "status = 'active'")</small>
+                        </div>
+                        <div class="form-group" id="geometryTypeGroup">
+                            <label for="layerGeometryType">Tipo de Geometría</label>
+                            <select id="layerGeometryType">
+                                <option value="Mixed">Mixto</option>
+                                <option value="Point">Punto</option>
+                                <option value="LineString">Línea</option>
+                                <option value="Polygon">Polígono</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="fileUploadGroup" style="display: none;">
+                            <label for="layerFile" id="layerFileLabel">Archivo</label>
+                            <input type="file" id="layerFile" multiple>
+                            <small class="form-help" id="layerFileHelp">Formatos permitidos: GeoJSON, KML, Shapefile, GPKG, GPX, CSV<br>
+                            <strong>Para Shapefiles:</strong> Selecciona todos los archivos necesarios (.shp, .shx, .dbf y opcionalmente .prj, .cpg, .sbn, .sbx)</small>
+                            <div id="fileInfo" style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;"></div>
+                            <div id="geoJsonInputSection" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <label style="font-weight: 500; margin-bottom: 0.5rem; display: block;">O ingresa los datos GeoJSON manualmente:</label>
+                                <textarea id="layerGeoJsonData" rows="10" placeholder='{"type": "FeatureCollection", "features": [...]}' style="width: 100%; font-family: monospace; font-size: 0.875rem;"></textarea>
+                                <small class="form-help">Puedes pegar aquí el contenido GeoJSON directamente</small>
+                            </div>
+                        </div>
+                        <div class="form-group" id="serviceUrlGroup" style="display: none;">
+                            <label for="layerServiceUrl">URL del Servicio</label>
+                            <input type="url" id="layerServiceUrl" placeholder="https://example.com/geoserver/wms">
+                            <small class="form-help">URL completa del servicio WMS o WFS</small>
+                        </div>
+                        <div class="form-group" id="serviceLayerNameGroup" style="display: none;">
+                            <label for="layerServiceLayerName">Nombre de la Capa</label>
+                            <input type="text" id="layerServiceLayerName" placeholder="nombre_capa">
+                            <small class="form-help">Nombre de la capa en el servicio WMS/WFS</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="layerCrs">Sistema de Referencia (CRS/SRS)</label>
+                            <select id="layerCrs">
+                                <option value="EPSG:4326">EPSG:4326 (WGS84)</option>
+                                <option value="EPSG:3857">EPSG:3857 (Web Mercator)</option>
+                                <option value="EPSG:4269">EPSG:4269 (NAD83)</option>
+                                <option value="EPSG:32633">EPSG:32633 (UTM Zone 33N)</option>
+                                <option value="EPSG:32634">EPSG:32634 (UTM Zone 34N)</option>
+                            </select>
+                            <small class="form-help">Sistema de coordenadas de referencia</small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="layerPublic"> Pública
+                            </label>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelLayer">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="modal" id="metadataModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="metadataModalTitle">Metadatos NTC 5661</h3>
+                    <button class="modal-close" id="metadataModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="metadataForm">
+                        <input type="hidden" id="metadataId">
+                        <input type="hidden" id="metadataLayerId">
+                        
+                        <div class="metadata-section">
+                            <h4>Identificación</h4>
+                            <div class="form-group">
+                                <label for="metadataTitle">Título *</label>
+                                <input type="text" id="metadataTitle" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataAbstract">Resumen</label>
+                                <textarea id="metadataAbstract" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataPurpose">Propósito</label>
+                                <textarea id="metadataPurpose" rows="2"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataKeywords">Palabras Clave (separadas por comas)</label>
+                                <input type="text" id="metadataKeywords" placeholder="geografía, territorio, planificación">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataTopicCategory">Categoría Temática</label>
+                                <select id="metadataTopicCategory">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="farming">Agricultura</option>
+                                    <option value="biota">Biota</option>
+                                    <option value="boundaries">Límites</option>
+                                    <option value="climatologyMeteorologyAtmosphere">Climatología/Meteorología/Atmósfera</option>
+                                    <option value="economy">Economía</option>
+                                    <option value="elevation">Elevación</option>
+                                    <option value="environment">Medio Ambiente</option>
+                                    <option value="geoscientificInformation">Información Geocientífica</option>
+                                    <option value="health">Salud</option>
+                                    <option value="imageryBaseMapsEarthCover">Imágenes/Mapas Base/Cobertura Terrestre</option>
+                                    <option value="intelligenceMilitary">Inteligencia/Militar</option>
+                                    <option value="inlandWaters">Aguas Continentales</option>
+                                    <option value="location">Ubicación</option>
+                                    <option value="oceans">Océanos</option>
+                                    <option value="planningCadastre">Planificación/Catastro</option>
+                                    <option value="society">Sociedad</option>
+                                    <option value="structure">Estructura</option>
+                                    <option value="transportation">Transporte</option>
+                                    <option value="utilitiesCommunication">Servicios Públicos/Comunicación</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Información de Contacto</h4>
+                            <div class="form-group">
+                                <label for="metadataContactOrganization">Organización</label>
+                                <input type="text" id="metadataContactOrganization">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataContactPerson">Persona de Contacto</label>
+                                <input type="text" id="metadataContactPerson">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataContactPosition">Cargo</label>
+                                <input type="text" id="metadataContactPosition">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataContactPhone">Teléfono</label>
+                                <input type="text" id="metadataContactPhone">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataContactEmail">Email</label>
+                                <input type="email" id="metadataContactEmail">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataContactAddress">Dirección</label>
+                                <textarea id="metadataContactAddress" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Referencia Espacial</h4>
+                            <div class="form-group">
+                                <label for="metadataSpatialReferenceSystem">Sistema de Referencia Espacial</label>
+                                <input type="text" id="metadataSpatialReferenceSystem" placeholder="EPSG:4326">
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Calidad de Datos</h4>
+                            <div class="form-group">
+                                <label for="metadataLineage">Lineage (Origen de los datos)</label>
+                                <textarea id="metadataLineage" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Distribución</h4>
+                            <div class="form-group">
+                                <label for="metadataDistributionFormat">Formato de Distribución</label>
+                                <input type="text" id="metadataDistributionFormat" placeholder="GeoJSON, Shapefile, etc.">
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataDistributionUrl">URL de Distribución</label>
+                                <input type="url" id="metadataDistributionUrl" placeholder="https://...">
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Restricciones</h4>
+                            <div class="form-group">
+                                <label for="metadataAccessConstraints">Restricciones de Acceso</label>
+                                <select id="metadataAccessConstraints">
+                                    <option value="unrestricted">Sin restricciones</option>
+                                    <option value="copyright">Copyright</option>
+                                    <option value="patent">Patente</option>
+                                    <option value="patentPending">Patente Pendiente</option>
+                                    <option value="trademark">Marca Registrada</option>
+                                    <option value="license">Licencia</option>
+                                    <option value="intellectualPropertyRights">Derechos de Propiedad Intelectual</option>
+                                    <option value="restricted">Restringido</option>
+                                    <option value="otherRestrictions">Otras Restricciones</option>
+                                    <option value="none">Ninguna</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="metadataUseConstraints">Restricciones de Uso</label>
+                                <textarea id="metadataUseConstraints" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="metadata-section">
+                            <h4>Estado</h4>
+                            <div class="form-group">
+                                <label for="metadataStatus">Estado del Metadato</label>
+                                <select id="metadataStatus">
+                                    <option value="draft">Borrador</option>
+                                    <option value="published">Publicado</option>
+                                    <option value="archived">Archivado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelMetadata">Cancelar</button>
+                            <button type="button" class="btn btn-secondary" id="btnRegenerateMetadata">Regenerar desde Capa</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="modal" id="metadataViewModal" style="display: none;">
+                <div class="modal-header">
+                    <h3>Metadatos NTC 5661</h3>
+                    <button class="modal-close" id="metadataViewModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="metadata-view-actions" style="margin-bottom: 1rem;">
+                        <button class="btn btn-primary" id="btnExportJSON">Exportar JSON</button>
+                        <button class="btn btn-primary" id="btnExportXML">Exportar XML</button>
+                    </div>
+                    <div id="metadataViewContent" class="metadata-view-content"></div>
+                </div>
+            </div>
+
+            <div class="modal" id="vectorTilesModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="vectorTilesModalTitle">Configuración de Vector Tiles</h3>
+                    <button class="modal-close" id="vectorTilesModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="vectorTilesForm">
+                        <input type="hidden" id="vtLayerId">
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="vtEnabled"> Habilitar Vector Tiles
+                            </label>
+                            <small class="form-help">Activa la publicación de esta capa como Vector Tiles</small>
+                        </div>
+
+                        <div id="vtConfigSection" style="display: none;">
+                            <div class="metadata-section">
+                                <h4>Parámetros de Generación</h4>
+                                <div class="form-group">
+                                    <label for="vtMinZoom">Zoom Mínimo</label>
+                                    <input type="number" id="vtMinZoom" min="0" max="24" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtMaxZoom">Zoom Máximo</label>
+                                    <input type="number" id="vtMaxZoom" min="0" max="24" value="14">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtTileSize">Tamaño de Tile</label>
+                                    <select id="vtTileSize">
+                                        <option value="256">256</option>
+                                        <option value="512" selected>512</option>
+                                        <option value="1024">1024</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtTolerance">Tolerancia de Simplificación</label>
+                                    <input type="number" id="vtTolerance" min="0" step="0.1" value="3.0">
+                                    <small class="form-help">Valores más altos simplifican más la geometría</small>
+                                </div>
+                            </div>
+
+                            <div class="metadata-section">
+                                <h4>Estilo de Tiles</h4>
+                                <div class="form-group">
+                                    <label for="vtColor">Color</label>
+                                    <input type="color" id="vtColor" value="#3388ff">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtFillColor">Color de Relleno</label>
+                                    <input type="color" id="vtFillColor" value="#3388ff">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtFillOpacity">Opacidad de Relleno (0-1)</label>
+                                    <input type="number" id="vtFillOpacity" min="0" max="1" step="0.1" value="0.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtWeight">Grosor de Línea</label>
+                                    <input type="number" id="vtWeight" min="1" value="2">
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtRadius">Radio (para puntos)</label>
+                                    <input type="number" id="vtRadius" min="1" value="8">
+                                </div>
+                            </div>
+
+                            <div class="metadata-section">
+                                <h4>Cache</h4>
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="vtCacheEnabled" checked> Habilitar Cache
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="vtCacheMaxAge">Tiempo de Cache (segundos)</label>
+                                    <input type="number" id="vtCacheMaxAge" min="0" value="3600">
+                                </div>
+                            </div>
+
+                            <div class="metadata-section">
+                                <h4>Información de Acceso</h4>
+                                <div id="vtUrlInfo" style="background: var(--bg-color); padding: 1rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                                    <p><strong>URL de Tiles:</strong></p>
+                                    <code id="vtTileUrl" style="word-break: break-all; display: block; margin-top: 0.5rem;"></code>
+                                    <p style="margin-top: 1rem;"><strong>URL del Estilo (para QGIS):</strong></p>
+                                    <code id="vtStyleUrl" style="word-break: break-all; display: block; margin-top: 0.5rem;"></code>
+                                    <p style="margin-top: 1rem;"><strong>URL de TileJSON:</strong></p>
+                                    <code id="vtTileJsonUrl" style="word-break: break-all; display: block; margin-top: 0.5rem;"></code>
+                                    <p style="margin-top: 1rem;"><strong>URL del Servicio (GeoJSON):</strong></p>
+                                    <code id="vtServiceUrl" style="word-break: break-all; display: block; margin-top: 0.5rem;"></code>
+                                    <p style="margin-top: 1rem;"><strong>Token Público:</strong></p>
+                                    <code id="vtPublicToken" style="word-break: break-all; display: block; margin-top: 0.5rem;"></code>
+                                </div>
+                                <div id="vtCodeExample" style="background: var(--bg-color); padding: 1rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                                    <p><strong>Ejemplo para Leaflet:</strong></p>
+                                    <pre id="vtLeafletCode" style="background: white; padding: 0.75rem; border-radius: 0.25rem; overflow-x: auto; font-size: 0.75rem; margin-top: 0.5rem;"></pre>
+                                </div>
+                                <div id="vtQGISInfo" style="background: var(--bg-color); padding: 1rem; border-radius: 0.375rem;"></div>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelVectorTiles">Cancelar</button>
+                            <button type="button" class="btn btn-secondary" id="btnClearVectorTilesCache">Limpiar Cache</button>
+                            <button type="button" class="btn btn-primary" id="btnPreviewVectorTiles">Vista Previa</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="modal" id="vectorTilesPreviewModal" style="display: none;">
+                <div class="modal-header">
+                    <h3>Vista Previa - Vector Tiles</h3>
+                    <button class="modal-close" id="vectorTilesPreviewModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="vectorTilesPreviewMap" class="map-container" style="height: 500px;"></div>
+                </div>
+            </div>
+
+            <div class="modal" id="databaseConnectionModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="databaseConnectionModalTitle"><i class="fas fa-database"></i> Nueva Conexión</h3>
+                    <button class="modal-close" id="databaseConnectionModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="databaseConnectionForm">
+                        <input type="hidden" id="databaseConnectionId">
+                        <div class="form-group">
+                            <label for="dbConnectionName"><i class="fas fa-tag"></i> Nombre</label>
+                            <input type="text" id="dbConnectionName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionDescription"><i class="fas fa-align-left"></i> Descripción</label>
+                            <textarea id="dbConnectionDescription" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionHost"><i class="fas fa-server"></i> Host</label>
+                            <input type="text" id="dbConnectionHost" required placeholder="localhost">
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionPort"><i class="fas fa-plug"></i> Puerto</label>
+                            <input type="number" id="dbConnectionPort" required value="5432" min="1" max="65535">
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionDatabase"><i class="fas fa-database"></i> Base de Datos</label>
+                            <input type="text" id="dbConnectionDatabase" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionSchema"><i class="fas fa-folder"></i> Esquema</label>
+                            <input type="text" id="dbConnectionSchema" value="public" placeholder="public">
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionUsername"><i class="fas fa-user"></i> Usuario</label>
+                            <input type="text" id="dbConnectionUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dbConnectionPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                            <input type="password" id="dbConnectionPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="dbConnectionSsl"> <i class="fas fa-shield-alt"></i> Usar SSL
+                            </label>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelDatabaseConnection">Cancelar</button>
+                            <button type="button" class="btn btn-info" id="btnTestDatabaseConnection"><i class="fas fa-vial"></i> Probar Conexión</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Modals -->
+            <!-- User Modal -->
+            <div class="modal" id="adminUserModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="adminUserModalTitle"><i class="fas fa-user"></i> Nuevo Usuario</h3>
+                    <button class="modal-close" id="adminUserModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminUserForm">
+                        <input type="hidden" id="adminUserId">
+                        <div class="form-group">
+                            <label for="adminUserName">Nombre *</label>
+                            <input type="text" id="adminUserName" required placeholder="Nombre completo del usuario">
+                            <small class="form-help">El nombre del usuario que se mostrará en el sistema</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminUserEmail">Email *</label>
+                            <input type="email" id="adminUserEmail" required placeholder="usuario@ejemplo.com">
+                            <small class="form-help">Dirección de correo electrónico única para el usuario</small>
+                        </div>
+                        <div class="form-group" id="adminUserPasswordGroup">
+                            <label for="adminUserPassword">Contraseña *</label>
+                            <input type="password" id="adminUserPassword" minlength="6" placeholder="Mínimo 6 caracteres">
+                            <small class="form-help">Mínimo 6 caracteres. Solo requerida al crear un nuevo usuario.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminUserRole">Rol *</label>
+                            <select id="adminUserRole" required>
+                                <option value="user">Usuario</option>
+                                <option value="admin">Administrador</option>
+                                <option value="viewer">Visualizador</option>
+                            </select>
+                            <small class="form-help">Rol que define los permisos del usuario en el sistema</small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="adminUserActive" checked> Usuario Activo
+                            </label>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelUser">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Profile Modal -->
+            <div class="modal" id="adminProfileModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="adminProfileModalTitle"><i class="fas fa-user-circle"></i> Perfil de Usuario</h3>
+                    <button class="modal-close" id="adminProfileModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminProfileForm">
+                        <input type="hidden" id="adminProfileUserId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="adminProfilePhone">Teléfono</label>
+                                <input type="text" id="adminProfilePhone">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminProfileOrganization">Organización</label>
+                                <input type="text" id="adminProfileOrganization">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfileAddress">Dirección</label>
+                            <textarea id="adminProfileAddress" rows="2"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="adminProfileCity">Ciudad</label>
+                                <input type="text" id="adminProfileCity">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminProfileCountry">País</label>
+                                <input type="text" id="adminProfileCountry">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminProfilePostalCode">Código Postal</label>
+                                <input type="text" id="adminProfilePostalCode">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfilePosition">Cargo/Posición</label>
+                            <input type="text" id="adminProfilePosition">
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfileBio">Biografía</label>
+                            <textarea id="adminProfileBio" rows="3"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="adminProfileTimezone">Zona Horaria</label>
+                                <input type="text" id="adminProfileTimezone" value="UTC">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminProfileLanguage">Idioma</label>
+                                <select id="adminProfileLanguage">
+                                    <option value="es">Español</option>
+                                    <option value="en">English</option>
+                                    <option value="fr">Français</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelProfile">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Password Modal -->
+            <div class="modal" id="adminPasswordModal" style="display: none;">
+                <div class="modal-header">
+                    <h3 id="adminPasswordModalTitle"><i class="fas fa-key"></i> Cambiar Contraseña</h3>
+                    <button class="modal-close" id="adminPasswordModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminPasswordForm">
+                        <input type="hidden" id="adminPasswordUserId">
+                        <div class="form-group" id="adminCurrentPasswordGroup">
+                            <label for="adminCurrentPassword">Contraseña Actual *</label>
+                            <input type="password" id="adminCurrentPassword">
+                            <small class="form-help">Solo necesario si cambias tu propia contraseña</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminNewPassword">Nueva Contraseña *</label>
+                            <input type="password" id="adminNewPassword" required minlength="6">
+                            <small class="form-help">Mínimo 6 caracteres</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminConfirmPassword">Confirmar Contraseña *</label>
+                            <input type="password" id="adminConfirmPassword" required minlength="6">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCancelPassword">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.vectorgrid@1.3.0/dist/Leaflet.VectorGrid.bundled.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
+

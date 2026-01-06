@@ -1,0 +1,38 @@
+{
+  "name": "admin",
+  "version": "1.0.0",
+  "description": "Módulo de administración para gestión de usuarios, perfiles, contraseñas y permisos de módulos",
+  "base_path": "/api/admin",
+  "models": [
+    "user-profile.model.js",
+    "module-permission.model.js"
+  ],
+  "routes": [
+    {
+      "file": "user-management.routes.js",
+      "path": "/api/admin/users"
+    },
+    {
+      "file": "profile.routes.js",
+      "path": "/api/admin/profiles"
+    },
+    {
+      "file": "password.routes.js",
+      "path": "/api/admin/passwords"
+    },
+    {
+      "file": "module-permission.routes.js",
+      "path": "/api/admin/module-permissions"
+    }
+  ],
+  "controllers": [
+    "user-management.controller.js",
+    "profile.controller.js",
+    "password.controller.js",
+    "module-permission.controller.js"
+  ],
+  "dependencies": [
+    "base"
+  ]
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "databases",
+  "version": "1.0.0",
+  "description": "Database connections management module",
+  "base_path": "/api/databases",
+  "models": [
+    "database-connection.model.js"
+  ],
+  "routes": [
+    "database-connection.routes.js"
+  ],
+  "controllers": [
+    "database-connection.controller.js"
+  ],
+  "dependencies": ["base"]
+}
+

@@ -1,0 +1,22 @@
+{
+  "name": "base",
+  "version": "1.0.0",
+  "description": "Módulo base con usuarios y autenticación",
+  "base_path": "/api",
+  "models": [
+    "user.model.js"
+  ],
+  "routes": [
+    "auth.routes.js",
+    {
+      "file": "user.routes.js",
+      "path": "/api/users"
+    }
+  ],
+  "controllers": [
+    "auth.controller.js",
+    "user.controller.js"
+  ],
+  "dependencies": []
+}
+

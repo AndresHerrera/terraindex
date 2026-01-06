@@ -1,0 +1,565 @@
+### TerraIndex API Examples
+### Usar con REST Client extension en VS Code o similar
+
+@baseUrl = http://localhost:3000
+@token = your-jwt-token-here
+
+### Health Check
+GET {{baseUrl}}/health
+
+### ============================================
+### AUTHENTICATION
+### ============================================
+
+### Register new user
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "password": "password123",
+  "role": "user"
+}
+
+### Login
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### Get profile
+GET {{baseUrl}}/api/profile
+Authorization: Bearer {{token}}
+
+### ============================================
+### USERS
+### ============================================
+
+### Get all users (admin only)
+GET {{baseUrl}}/api/users?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get user by ID
+GET {{baseUrl}}/api/users/:userId
+Authorization: Bearer {{token}}
+
+### Update user
+PUT {{baseUrl}}/api/users/:userId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Name",
+  "preferences": {
+    "theme": "dark",
+    "language": "es"
+  }
+}
+
+### ============================================
+### LAYERS
+### ============================================
+
+### Get all layers
+GET {{baseUrl}}/api/layers?page=1&limit=10&search=ciudades
+Authorization: Bearer {{token}}
+
+### Get layer by ID
+GET {{baseUrl}}/api/layers/:layerId
+Authorization: Bearer {{token}}
+
+### Create layer
+POST {{baseUrl}}/api/layers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Mi Capa",
+  "description": "Descripción de la capa",
+  "type": "vector",
+  "geometryType": "Point",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.006, 40.7128]
+      },
+      "properties": {
+        "name": "New York",
+        "category": "city"
+      }
+    }
+  ],
+  "style": {
+    "color": "#3388ff",
+    "radius": 10
+  },
+  "public": false,
+  "tags": ["cities", "test"]
+}
+
+### Update layer
+PUT {{baseUrl}}/api/layers/:layerId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Capa Actualizada",
+  "visible": true,
+  "opacity": 0.8
+}
+
+### Delete layer
+DELETE {{baseUrl}}/api/layers/:layerId
+Authorization: Bearer {{token}}
+
+### Add feature to layer
+POST {{baseUrl}}/api/layers/:layerId/features
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [-122.4194, 37.7749]
+  },
+  "properties": {
+    "name": "San Francisco",
+    "population": 873965
+  }
+}
+
+### Update feature in layer
+PUT {{baseUrl}}/api/layers/:layerId/features/0
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [-74.006, 40.7128]
+  },
+  "properties": {
+    "name": "New York Updated",
+    "population": 9000000
+  }
+}
+
+### Delete feature from layer
+DELETE {{baseUrl}}/api/layers/:layerId/features/0
+Authorization: Bearer {{token}}
+
+### ============================================
+### MAPS
+### ============================================
+
+### Get all maps
+GET {{baseUrl}}/api/maps?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get map by ID
+GET {{baseUrl}}/api/maps/:mapId
+Authorization: Bearer {{token}}
+
+### Create map
+POST {{baseUrl}}/api/maps
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Mi Mapa",
+  "description": "Mapa personalizado",
+  "center": {
+    "type": "Point",
+    "coordinates": [-74.006, 40.7128]
+  },
+  "zoom": 10,
+  "baseLayer": "osm",
+  "layers": [
+    {
+      "layer": "layerId1",
+      "visible": true,
+      "opacity": 1,
+      "zIndex": 0
+    }
+  ],
+  "public": false,
+  "tags": ["custom", "test"]
+}
+
+### Update map
+PUT {{baseUrl}}/api/maps/:mapId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Mapa Actualizado",
+  "zoom": 12,
+  "baseLayer": "satellite"
+}
+
+### Delete map
+DELETE {{baseUrl}}/api/maps/:mapId
+Authorization: Bearer {{token}}
+
+### Add layer to map
+POST {{baseUrl}}/api/maps/:mapId/layers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "layer": "layerId",
+  "visible": true,
+  "opacity": 0.8,
+  "zIndex": 1,
+  "style": {}
+}
+
+### Remove layer from map
+DELETE {{baseUrl}}/api/maps/:mapId/layers/:layerId
+Authorization: Bearer {{token}}
+
+### ============================================
+### METADATA (NTC 5661)
+### ============================================
+
+### Get all metadata
+GET {{baseUrl}}/api/metadata?page=1&limit=10&status=published
+Authorization: Bearer {{token}}
+
+### Get metadata by ID
+GET {{baseUrl}}/api/metadata/:metadataId
+Authorization: Bearer {{token}}
+
+### Get metadata by layer ID (auto-generates if not exists)
+GET {{baseUrl}}/api/metadata/layer/:layerId
+Authorization: Bearer {{token}}
+
+### Get metadata in NTC 5661 format (JSON)
+GET {{baseUrl}}/api/metadata/ntc5661/:metadataId
+Authorization: Bearer {{token}}
+
+### Get metadata in NTC 5661 format (XML)
+GET {{baseUrl}}/api/metadata/ntc5661/:metadataId?format=xml
+Authorization: Bearer {{token}}
+
+### Create metadata for a layer
+POST {{baseUrl}}/api/metadata
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "layerId": 1,
+  "title": "Capa de Polígonos con Código Cortepaz",
+  "abstract": "Capa vectorial que contiene polígonos geográficos con códigos de identificación Cortepaz",
+  "purpose": "Gestión y análisis de información geográfica para planificación territorial",
+  "keywords": ["polígonos", "cortepaz", "geografía", "territorio"],
+  "topicCategory": "planningCadastre",
+  "contactOrganization": "Organización Ejemplo",
+  "contactPerson": "Juan Pérez",
+  "contactPosition": "Geógrafo",
+  "contactPhone": "+57 1 2345678",
+  "contactEmail": "contacto@ejemplo.com",
+  "contactAddress": "Calle 123 #45-67, Bogotá, Colombia",
+  "spatialReferenceSystem": "EPSG:4326",
+  "lineage": "Datos obtenidos de fuentes oficiales y procesados mediante herramientas GIS",
+  "distributionFormat": "GeoJSON",
+  "accessConstraints": "unrestricted",
+  "useConstraints": "Los datos pueden ser utilizados libremente con atribución a la fuente",
+  "language": "spa",
+  "status": "published"
+}
+
+### Create metadata for a layer (alternative route)
+POST {{baseUrl}}/api/metadata/layer/:layerId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Capa de Ejemplo",
+  "abstract": "Descripción detallada de la capa",
+  "keywords": ["ejemplo", "test"],
+  "topicCategory": "location"
+}
+
+### Update metadata
+PUT {{baseUrl}}/api/metadata/:metadataId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "abstract": "Descripción actualizada de la capa",
+  "keywords": ["actualizado", "nuevo"],
+  "status": "published",
+  "datePublished": "2024-01-15T00:00:00Z"
+}
+
+### Regenerate metadata from layer (updates spatial extent, dates, etc.)
+POST {{baseUrl}}/api/metadata/:metadataId/regenerate
+Authorization: Bearer {{token}}
+
+### Delete metadata
+DELETE {{baseUrl}}/api/metadata/:metadataId
+Authorization: Bearer {{token}}
+
+### ============================================
+### ADMIN - USER MANAGEMENT
+### ============================================
+### (Requires admin role)
+
+### Get all users (with pagination and filters)
+GET {{baseUrl}}/api/admin/users?page=1&limit=20&search=nombre&role=user&active=true
+Authorization: Bearer {{token}}
+
+### Get user statistics
+GET {{baseUrl}}/api/admin/users/stats
+Authorization: Bearer {{token}}
+
+### Get user by ID (with profile and permissions)
+GET {{baseUrl}}/api/admin/users/:userId
+Authorization: Bearer {{token}}
+
+### Create new user
+POST {{baseUrl}}/api/admin/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Nuevo Usuario",
+  "email": "nuevo@example.com",
+  "password": "password123",
+  "role": "user",
+  "active": true,
+  "profile": {
+    "phone": "+1234567890",
+    "organization": "Mi Empresa",
+    "position": "Desarrollador"
+  }
+}
+
+### Update user (name, email, role)
+PUT {{baseUrl}}/api/admin/users/:userId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Usuario Actualizado",
+  "email": "actualizado@example.com",
+  "role": "admin",
+  "active": true
+}
+
+### Delete user
+DELETE {{baseUrl}}/api/admin/users/:userId
+Authorization: Bearer {{token}}
+
+### ============================================
+### ADMIN - PROFILES
+### ============================================
+
+### Get user profile
+GET {{baseUrl}}/api/admin/profiles/:userId
+Authorization: Bearer {{token}}
+
+### Create or update profile
+PUT {{baseUrl}}/api/admin/profiles/:userId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "+1234567890",
+  "address": "Calle 123 #45-67",
+  "city": "Bogotá",
+  "country": "Colombia",
+  "postalCode": "110111",
+  "organization": "Mi Empresa",
+  "position": "Desarrollador GIS",
+  "bio": "Desarrollador especializado en sistemas GIS",
+  "timezone": "America/Bogota",
+  "language": "es"
+}
+
+### Delete profile
+DELETE {{baseUrl}}/api/admin/profiles/:userId
+Authorization: Bearer {{token}}
+
+### ============================================
+### ADMIN - PASSWORDS
+### ============================================
+
+### Update password (own account requires currentPassword)
+PUT {{baseUrl}}/api/admin/passwords/:userId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "password_actual",
+  "newPassword": "nueva_password123"
+}
+
+### Reset password (admin only, no currentPassword required)
+POST {{baseUrl}}/api/admin/passwords/:userId/reset
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "newPassword": "nueva_password123"
+}
+
+### ============================================
+### ADMIN - MODULE PERMISSIONS
+### ============================================
+
+### Get available modules
+GET {{baseUrl}}/api/admin/module-permissions/modules
+Authorization: Bearer {{token}}
+
+### Get user module permissions
+GET {{baseUrl}}/api/admin/module-permissions/:userId
+Authorization: Bearer {{token}}
+
+### Create or update module permission
+PUT {{baseUrl}}/api/admin/module-permissions/:userId/:moduleName
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "canRead": true,
+  "canCreate": true,
+  "canUpdate": true,
+  "canDelete": false,
+  "canManage": false,
+  "customPermissions": {},
+  "restrictions": {}
+}
+
+### Bulk update module permissions
+PUT {{baseUrl}}/api/admin/module-permissions/:userId/bulk
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "permissions": [
+    {
+      "moduleName": "layers",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "moduleName": "maps",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    }
+  ]
+}
+
+### Delete module permission
+DELETE {{baseUrl}}/api/admin/module-permissions/:userId/:moduleName
+Authorization: Bearer {{token}}
+
+### ============================================
+### DATABASE CONNECTIONS
+### ============================================
+
+### Get all database connections
+GET {{baseUrl}}/api/databases
+Authorization: Bearer {{token}}
+
+### Get database connection by ID
+GET {{baseUrl}}/api/databases/:connectionId
+Authorization: Bearer {{token}}
+
+### Create database connection
+POST {{baseUrl}}/api/databases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Mi Base de Datos",
+  "description": "Conexión a PostgreSQL con PostGIS",
+  "host": "localhost",
+  "port": 5432,
+  "database": "mydb",
+  "username": "postgres",
+  "password": "password",
+  "schema": "public",
+  "ssl": false
+}
+
+### Update database connection
+PUT {{baseUrl}}/api/databases/:connectionId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Base de Datos Actualizada",
+  "description": "Nueva descripción"
+}
+
+### Test database connection
+POST {{baseUrl}}/api/databases/:connectionId/test
+Authorization: Bearer {{token}}
+
+### Get tables from database connection
+GET {{baseUrl}}/api/databases/:connectionId/tables
+Authorization: Bearer {{token}}
+
+### Delete database connection
+DELETE {{baseUrl}}/api/databases/:connectionId
+Authorization: Bearer {{token}}
+
+### ============================================
+### VECTOR TILES
+### ============================================
+
+### Get vector tiles config for layer
+GET {{baseUrl}}/api/vectortiles/config/:layerId
+Authorization: Bearer {{token}}
+
+### Update vector tiles config
+PUT {{baseUrl}}/api/vectortiles/config/:layerId
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "enabled": true,
+  "minZoom": 0,
+  "maxZoom": 14,
+  "tileSize": 512,
+  "tolerance": 3.0,
+  "color": "#3388ff",
+  "fillColor": "#3388ff",
+  "fillOpacity": 0.5,
+  "weight": 2,
+  "radius": 8,
+  "cacheEnabled": true,
+  "cacheMaxAge": 3600
+}
+
+### Get TileJSON
+GET {{baseUrl}}/api/vectortiles/tilejson/:layerId?token={{token}}
+Authorization: Bearer {{token}}
+
+### Clear vector tiles cache
+POST {{baseUrl}}/api/vectortiles/cache/:layerId/clear
+Authorization: Bearer {{token}}
+
+### ============================================
+### MODULES
+### ============================================
+
+### Get all modules
+GET {{baseUrl}}/api/modules
+Authorization: Bearer {{token}}
+

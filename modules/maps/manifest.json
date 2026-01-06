@@ -1,0 +1,18 @@
+{
+  "name": "maps",
+  "version": "1.0.0",
+  "description": "Módulo de gestión de mapas",
+  "base_path": "/api/maps",
+  "models": [
+    "map.model.js",
+    "map-layer.model.js"
+  ],
+  "routes": [
+    "map.routes.js"
+  ],
+  "controllers": [
+    "map.controller.js"
+  ],
+  "dependencies": ["base", "layers"]
+}
+
